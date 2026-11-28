@@ -210,7 +210,7 @@ public class RecipeController {
             double q = ip.getQuantity();
             parts.add(q % 1 == 0 ? String.valueOf((int) q) : String.valueOf(q));
         }
-        if (ip.getIngredient().getUnit() != null) parts.add(ip.getIngredient().getUnit());
+        if (ip.getUnit() != null) parts.add(ip.getUnit());
         parts.add(ip.getIngredient().getLabel());
         return String.join(" ", parts);
     }

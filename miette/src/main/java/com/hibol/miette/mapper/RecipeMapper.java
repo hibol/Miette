@@ -103,7 +103,7 @@ public class RecipeMapper {
             ip.getId(),
             ip.getIngredient().getLabel(),
             ip.getQuantity(),
-            ip.getIngredient().getUnit(),
+            ip.getUnit(),
             ip.getPosition(),
             ip.getIngredient().getGlutenStrength()
         );

@@ -222,7 +222,6 @@ public class DataSeeder {
         Ingredient ingredient = ingredientRepo.findByLabel(yIng.getLabel()).orElseGet(() -> {
             Ingredient ing = new Ingredient();
             ing.setLabel(yIng.getLabel());
-            ing.setUnit(yIng.getUnit());
             return ingredientRepo.save(ing);
         });
 
@@ -230,6 +229,7 @@ public class DataSeeder {
         ingPhase.setIngredient(ingredient);
         ingPhase.setPhase(phase);
         ingPhase.setQuantity(yIng.getQuantity());
+        ingPhase.setUnit(yIng.getUnit());
         ingPhase.setPosition(position);
         return ingPhase;
     }

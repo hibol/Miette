@@ -5,6 +5,7 @@ import com.hibol.miette.dto.api.response.PhaseDto;
 import com.hibol.miette.dto.api.response.RecipeDto;
 import com.hibol.miette.dto.api.response.StepDto;
 import com.hibol.miette.entity.Ingredient;
+import com.hibol.miette.entity.IngredientPhase;
 import com.hibol.miette.entity.Phase;
 import com.hibol.miette.entity.Recipe;
 import com.hibol.miette.repository.RecipeRepository;
@@ -30,6 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 /**
@@ -92,13 +94,13 @@ class RecipeWriteServiceTest {
 
     /**
      * Configure le mock de l'IngredientService pour simuler un findOrCreate :
-     * renvoie un Ingredient avec le label passé en paramètre.
+     * renvoie un Ingredient avec le label passé en paramètre
+     * (l'unité n'est plus portée par l'ingrédient mais par sa ligne dans la recette).
      */
     private void mockIngredientService() {
-        when(ingredientService.findOrCreate(any(), any())).thenAnswer(inv -> {
+        when(ingredientService.findOrCreate(any())).thenAnswer(inv -> {
             Ingredient ing = new Ingredient();
             ing.setLabel(inv.getArgument(0));
-            ing.setUnit(inv.getArgument(1));
             return ing;
         });
     }
@@ -176,6 +178,42 @@ class RecipeWriteServiceTest {
         assertThat(phase.getIngredientPhases())
             .as("Les 3 ingrédients doivent être présents")
             .hasSize(3);
+    }
+
+    /**
+     * Régression : l'unité appartient à la ligne d'ingrédient de la recette.
+     * Sauvegarder une recette ne doit jamais modifier l'ingrédient partagé,
+     * sinon l'unité des autres recettes qui l'utilisent serait écrasée.
+     */
+    @Test
+    void update_unite_estPosee_surLaLigneEtPasSurIngredientPartage() {
+        // GIVEN
+        when(recipeRepo.findById(1L)).thenReturn(Optional.of(recetteExistante(1L)));
+        mockSave();
+        mockIngredientService();
+
+        RecipeDto dto = new RecipeDto(1L, "Pain", null, null, null, null, false,
+            List.of(),
+            List.of(
+                new PhaseDto(null, "", 1,
+                    List.of(new IngredientDto(null, "Sel", 1.0, "c. à café", 1, null)),
+                    List.of())
+            ),
+            null
+        );
+
+        // WHEN
+        service.update(1L, dto);
+
+        // THEN
+        ArgumentCaptor<Recipe> captor = ArgumentCaptor.forClass(Recipe.class);
+        verify(recipeRepo).save(captor.capture());
+
+        IngredientPhase ligne = captor.getValue().getPhases().iterator().next()
+            .getIngredientPhases().iterator().next();
+        assertThat(ligne.getUnit()).isEqualTo("c. à café");
+        verify(ingredientService).findOrCreate("Sel");
+        verifyNoMoreInteractions(ingredientService);
     }
 
     @Test

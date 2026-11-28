@@ -146,8 +146,6 @@
                     <li th:each="ing : ${orphanIngredients}"
                         class="list-group-item px-0">
                         <span th:text="${ing.label}"></span>
-                        <span th:if="${ing.unit}" class="text-muted ms-1"
-                              th:text="'(' + ${ing.unit} + ')'"></span>
                     </li>
                 </ul>
                 <form th:action="@{/admin/ingredients/purge-orphans}" method="post"

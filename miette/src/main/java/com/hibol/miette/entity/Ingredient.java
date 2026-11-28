@@ -15,9 +15,6 @@ public class Ingredient {
     @Column(nullable = false)
     private String label;
     
-    @Column
-    private String unit;
-
     @Column(name = "gluten_strength")
     private Double glutenStrength;
 

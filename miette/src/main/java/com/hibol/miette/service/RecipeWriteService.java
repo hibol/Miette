@@ -128,7 +128,7 @@ public class RecipeWriteService {
     /**
      * Construit une Phase à partir d'un PhaseDto.
      * - Les ingrédients avec un label vide sont ignorés (évite de polluer la table ingredient).
-     * - Si un ingrédient existe déjà et que son unité a changé, l'unité est mise à jour.
+     * - L'unité est stockée sur la ligne d'ingrédient de la recette, pas sur l'ingrédient partagé.
      * - Les étapes avec un label vide sont ignorées.
      */
     private Phase buildPhase(PhaseDto dto, int position, Recipe recipe) {
@@ -143,9 +143,10 @@ public class RecipeWriteService {
             ingPos++;
 
             IngredientPhase ingPhase = new IngredientPhase();
-            ingPhase.setIngredient(ingredientService.findOrCreate(ingDto.label(), ingDto.unit()));
+            ingPhase.setIngredient(ingredientService.findOrCreate(ingDto.label()));
             ingPhase.setPhase(phase);
             ingPhase.setQuantity(ingDto.quantity());
+            ingPhase.setUnit(ingDto.unit());
             ingPhase.setPosition(ingPos);
             phase.getIngredientPhases().add(ingPhase);
         }

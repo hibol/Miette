@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -44,22 +43,15 @@ public class IngredientService {
 
     /**
      * Retourne l'ingrédient existant portant ce label, ou le crée s'il est inconnu.
-     * Si l'ingrédient existe déjà mais avec une unité différente, l'unité est mise à jour.
+     * L'unité n'est pas portée par l'ingrédient (partagé entre recettes) mais par
+     * sa ligne dans chaque recette (IngredientPhase).
      */
     @Transactional
-    public Ingredient findOrCreate(String label, String unit) {
-        Ingredient ingredient = ingredientRepo.findByLabel(label).orElseGet(() -> {
+    public Ingredient findOrCreate(String label) {
+        return ingredientRepo.findByLabel(label).orElseGet(() -> {
             Ingredient ing = new Ingredient();
             ing.setLabel(label);
-            ing.setUnit(unit);
             return ingredientRepo.save(ing);
         });
-
-        if (!Objects.equals(ingredient.getUnit(), unit)) {
-            ingredient.setUnit(unit);
-            ingredientRepo.save(ingredient);
-        }
-
-        return ingredient;
     }
 }

@@ -26,6 +26,9 @@ public class IngredientPhase {
     @Column
     private Double quantity;
 
+    @Column
+    private String unit;
+
     @Column(nullable = false)
     private Integer position;
 
