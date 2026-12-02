@@ -294,6 +294,18 @@ html { scroll-padding-top: var(--site-header-h, 0px); }
     margin-bottom: 1.5rem;
 }
 
+/* ── Transitions entre pages (View Transitions inter-documents) ──────────
+   Le navigateur garde l'ancienne page affichée jusqu'à ce que la nouvelle soit prête, puis fait un
+   fondu rapide. Le header est un groupe nommé : il n'est pas inclus dans le fondu et reste en place.
+   Le footer n'est volontairement pas nommé : sa position dépend de la hauteur de chaque page, il
+   glisserait d'une position à l'autre. Navigateurs sans support : navigation classique, rien ne change. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    .site-header { view-transition-name: site-header; }
+    ::view-transition-group(root) { animation-duration: 0.15s; }
+    ::view-transition-group(site-header) { animation-duration: 0s; }
+}
+
 .site-logo { transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1); }
 .site-brand:hover .site-logo,
 .site-brand:focus-visible .site-logo { transform: rotate(60deg); }

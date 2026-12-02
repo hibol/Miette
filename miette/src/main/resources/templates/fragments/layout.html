@@ -20,6 +20,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Klee+One&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/styles.css}">
+    <!-- Fond bois (body) et papier (header/footer) : sinon découverts seulement après le parsing de styles.css.
+         Pas sur le glossaire, qui est sur fond uni. -->
+    <th:block th:if="${currentPath != null and !currentPath.startsWith('/ca-veut-dire-quoi')}">
+        <link rel="preload" as="image" type="image/webp" th:href="@{/wood-table.webp}">
+        <link rel="preload" as="image" type="image/webp" th:href="@{/paper.webp}">
+    </th:block>
     <link rel="icon" type="image/svg+xml" th:href="@{/bocal_favicon.svg}">
     <script>(function(){if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark');if(localStorage.getItem('style')==='flat')document.documentElement.classList.add('style-flat');}());</script>
     <meta name="google-site-verification" content="F2_xH7BhY_ZJzNYfrp9xrFbMEQ07d0YENyeBjb_gLd8">
